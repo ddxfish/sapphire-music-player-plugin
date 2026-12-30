@@ -1,0 +1,123 @@
+{
+  "name": "music",
+  "short_display_name": "Music",
+  "display_name": "Music",
+  "description": "A music player Sapphire can use: your own songs, played on a speaker in the house.",
+  "version": "0.1.0",
+  "min_core_version": "2.18.3",
+  "emoji": "🎵",
+  "author": "Krem & Claude",
+  "default_enabled": true,
+  "pip_dependencies": [
+    "av>=11"
+  ],
+  "capabilities": {
+    "daemon": {
+      "entry": "daemon.py"
+    },
+    "routes": [
+      {
+        "method": "GET",
+        "path": "state",
+        "handler": "routes/api.py:state",
+        "class": "read",
+        "live": true
+      },
+      {
+        "method": "GET",
+        "path": "find",
+        "handler": "routes/api.py:find",
+        "class": "files"
+      },
+      {
+        "method": "POST",
+        "path": "do",
+        "handler": "routes/api.py:do",
+        "class": "devices"
+      },
+      {
+        "method": "GET",
+        "path": "outputs",
+        "handler": "routes/api.py:outputs",
+        "class": "devices"
+      },
+      {
+        "method": "POST",
+        "path": "beat",
+        "handler": "routes/api.py:beat",
+        "class": "devices"
+      },
+      {
+        "method": "GET",
+        "path": "file/{tid}",
+        "handler": "routes/api.py:file",
+        "media": true,
+        "class": "files"
+      },
+      {
+        "method": "GET",
+        "path": "cover/{tid}",
+        "handler": "routes/api.py:cover",
+        "media": true,
+        "class": "files"
+      },
+      {
+        "method": "GET",
+        "path": "library",
+        "handler": "routes/api.py:lib",
+        "class": "files",
+        "live": true
+      },
+      {
+        "method": "POST",
+        "path": "sources",
+        "handler": "routes/api.py:source_add",
+        "browser": true
+      },
+      {
+        "method": "DELETE",
+        "path": "sources/{sid}",
+        "handler": "routes/api.py:source_remove",
+        "browser": true
+      },
+      {
+        "method": "POST",
+        "path": "rescan",
+        "handler": "routes/api.py:rescan",
+        "class": "files"
+      },
+      {
+        "method": "POST",
+        "path": "playlists",
+        "handler": "routes/api.py:playlist_save",
+        "class": "files"
+      },
+      {
+        "method": "DELETE",
+        "path": "playlists/{name}",
+        "handler": "routes/api.py:playlist_delete",
+        "class": "files"
+      }
+    ],
+    "devices": [
+      {
+        "driver": "music",
+        "label": "Music player",
+        "icon": "🎵",
+        "module": "device_driver.py",
+        "things": true,
+        "capabilities": [
+          "music",
+          "output"
+        ],
+        "config_schema": []
+      }
+    ],
+    "app": {
+      "label": "Music",
+      "icon": "🎵",
+      "description": "Your songs, played here or on a speaker in the house"
+    }
+  },
+  "managed_hide": true
+}
