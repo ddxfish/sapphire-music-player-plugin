@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "files": {
     "README.md": "sha256:2bf82f0fa64e26655b6804162516e54a0818d3e7fe079a092e2d2ae4bb393467",
-    "app/index.js": "sha256:9845b093449e0534955f050602f315d10896c9405b30bf8dc52886a51f4e298e",
+    "app/index.js": "sha256:6bf1fa831c83aa009ba58c0e6ac81c8fb86d7379c218e75a469e6eed3176e6fa",
     "daemon.py": "sha256:47249c761b7fb30ce630d509c91e9be2e5f8cd22da3203105f8cbc8d3df069a4",
     "device_driver.py": "sha256:1b09024e9b26f3bc84786593a23440a7ec99d91dc16f9d2c40975cf3047f1071",
     "music_card.py": "sha256:87afe13c40841f8f51b3767bac57a1612166fcd6fb2120989074204568c7c9d8",
@@ -17,5 +17,5 @@
     "tests/test_player.py": "sha256:b42bdecbdeae773f438591db773273ea68c8e6746bc0d4ab2a0ab845d0644541",
     "web/main.js": "sha256:ef46ba806fbfa1d65c7da391a7614e0e9eda5b6537794cceda28e8c8c75d4a3d"
   },
-  "signature": "A57rHMbNewAT6LCFsKWTK8CAFDzt5Pk0J6sOkACnGrPNexLHs2LkBf/nUlyPYdisG5U9U/SKfdpDxS8ysluxAA=="
+  "signature": "58diTNQCZAsS8/lf39u22LEVqmqmsKf0YagGDY5DTcM5tfR2W2l3WP+Fq0vo0sfUQa3wn3A2+HI6DElGmGyrAg=="
 }

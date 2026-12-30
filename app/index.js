@@ -26,22 +26,27 @@ const CSS = `
 .mu-search { width: 100%; box-sizing: border-box; }
 .mu-note { font-size: var(--font-sm); color: var(--text-muted); }
 .mu-warn { color: var(--color-warning, #e0a040); }
-.mu-cols { display: grid; grid-template-columns: 3fr 2fr; gap: 14px; }
+/* minmax(0, ...): a column is its share of the page and no wider, whatever a long title would like (the songs take 60%) */
+.mu-cols { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 14px; }
 @media (max-width: 760px) { .mu-cols { grid-template-columns: 1fr; } .mu-now { flex-wrap: wrap; } .mu-side { align-items: stretch; width: 100%; } }
-.mu-box { border: 1px solid var(--border); border-radius: 14px; padding: 10px; min-height: 120px; }
+.mu-box { border: 1px solid var(--border); border-radius: 14px; padding: 10px; min-height: 120px; min-width: 0; }
 .mu-box h3 { margin: 2px 6px 8px; font-size: 1em; color: var(--text-muted); font-weight: 600; }
 .mu-list { display: flex; flex-direction: column; max-height: 56vh; overflow: auto; }
 .mu-song { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 8px; cursor: pointer; }
 .mu-song:hover { background: var(--border); }
 .mu-song.on { color: var(--accent); }
-.mu-song .t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* a song is two lines: its name, and under it who it is by and its album. Each is cut with an ellipsis; the
+   time and the buttons keep their own width at the right */
+.mu-song .t { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.mu-song .n, .mu-song .a { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mu-song .a { color: var(--text-muted); font-size: var(--font-sm); }
-.mu-song .d { color: var(--text-muted); font-size: var(--font-sm); font-variant-numeric: tabular-nums; }
-.mu-song button { border: 0; background: transparent; color: var(--text-muted); cursor: pointer; font-size: 16px; padding: 2px 6px; }
+.mu-song .d { flex: none; color: var(--text-muted); font-size: var(--font-sm); font-variant-numeric: tabular-nums; }
+.mu-song button { flex: none; border: 0; background: transparent; color: var(--text-muted); cursor: pointer; font-size: 16px; padding: 2px 6px; }
 .mu-song button:hover { color: var(--accent); }
 .mu-btn.mu-text { font-size: 14px; padding: 0 14px; height: 36px; white-space: nowrap; }
-.mu-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 2px 8px; }
-.mu-head h3 { margin: 2px 6px; }
+.mu-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 2px 8px; min-width: 0; }
+.mu-head h3 { margin: 2px 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mu-head > span, .mu-head > button { flex: none; }
 .mu-pl { position: relative; }
 .mu-pl .mu-search { flex: 1; min-width: 0; width: auto; }
 .mu-menu { position: absolute; z-index: 20; top: 42px; left: 0; right: 0; max-height: 280px; overflow: auto; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 4px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
@@ -144,7 +149,8 @@ export function render(container) {
         else note(s.on && t ? `${s.paused ? 'Paused' : 'Playing'} on ${label(s.on)}` : '');
         const q = s.queue || [];
         el('queue').innerHTML = q.map((x, i) => `<div class="mu-song ${i === s.index ? 'on' : ''}" data-jump="${i}">
-            <span class="t">${i === s.index ? '♪ ' : ''}${esc(x.title)}<span class="a"> · ${esc(x.artist)}</span></span><span class="d">${clock(x.dur)}</span>
+            <span class="t"><span class="n" title="${esc(x.title)}">${i === s.index ? '♪ ' : ''}${esc(x.title)}</span>
+            <span class="a">${esc([x.artist, x.album].filter(Boolean).join(' · '))}</span></span><span class="d">${clock(x.dur)}</span>
             <button data-remove="${i}" title="Take it out of the queue">✕</button></div>`).join('')
             || '<div class="mu-note" style="padding:8px">Empty. Click a song, or add the ones listed.</div>';
         el('qcount').textContent = q.length ? `Queue · ${q.length} song${q.length === 1 ? '' : 's'} · ${clock(q.reduce((n, x) => n + (x.dur || 0), 0))}` : 'Queue';
@@ -172,7 +178,8 @@ export function render(container) {
     function paintSongs() {
         el('count').textContent = more ? `The first ${songs.length} songs (search to narrow)` : `${songs.length} song${songs.length === 1 ? '' : 's'}`;
         el('songs').innerHTML = songs.map(t => `<div class="mu-song" data-id="${esc(t.id)}">
-            <span class="t">${esc(t.title)}<span class="a"> · ${esc(t.artist)} · ${esc(t.album)}</span></span>
+            <span class="t"><span class="n" title="${esc(t.title)}">${esc(t.title)}</span>
+            <span class="a">${esc([t.artist, t.album].filter(Boolean).join(' · '))}</span></span>
             <span class="d">${clock(t.dur)}</span><button data-add="${esc(t.id)}" title="Add to the queue">＋</button></div>`).join('')
             || '<div class="mu-note" style="padding:8px">No song here fits. Songs are read from your Music folder.</div>';
     }
@@ -186,7 +193,7 @@ export function render(container) {
             || '<div class="mu-note" style="padding:8px">No folder yet. Add one below.</div>';
         if (j.scanning) el('srcs').innerHTML += `<div class="mu-note" style="padding:4px 8px">Reading the folders… ${j.read} new so far</div>`;
         el('lists').innerHTML = (j.playlists || []).map(x => `<div class="mu-song" data-playlist="${esc(x.name)}">
-            <span class="t">${esc(x.name)}</span><span class="d">${x.songs} song${x.songs === 1 ? '' : 's'}</span></div>`).join('')
+            <span class="t"><span class="n">${esc(x.name)}</span></span><span class="d">${x.songs} song${x.songs === 1 ? '' : 's'}</span></div>`).join('')
             || '<div class="mu-note" style="padding:8px">No playlist yet. Build a queue, name it, press Save.</div>';
         const dev = el('dev');
         if (!dev.options.length || dev.options.length !== (j.devices || []).length + 1)
